@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: logstash-auth
+  namespace: microserv-local
+spec:
+  encryptedData:
+    elasticPassword: AgC8Uzy5rjUbaWg5D51FD2/mNXEecC7msInQvbCBwEi/L1PWyY4aEfNoHNNVWYKKtqf/ttPtTkCVUBC9YGQ3fFa/v7J7Dcka1vJpXD8XuO0O3DOG8YxH7AGMGb9uVXnYQ5tEvIfNf7ysegbUMqpTUVCmf1x1tItUBBNkGVyuaRAhXsGCDsGy9nEofV8b2ST0sHXDGHU0loMSpDBtU2vC53a9lQIfW+ZPi3IEFyhScSXGR/ZW/WoVUNbvgdY1QXG9JOTXMIcF4L/y1aGOHLWYGIQO+o7XEeDWGWQYBsD2XvSogUuM+gOka875hwtnfC7ABsGwoULBVIBVjCFYw/ZAbVVReFc3no0GmyqtMEbOl6gGPRpBdDN9zpv8rktLY2tQ4xX/Lzj3FUGFMX5KPidPCJb+THOOGq94azCAGqvqthCBQujmQ9g1wf2veswYr9lsFIH3r+y8isnm0yi02n9URyragSL9Lp0fwjWXE4MPmGfrLShZQt+dmFBvrV8BlMKk24Pr9kjM/b/6v0DAl1eye//wE0dDY5UqGLiCXxSGRZqvJL2UnCqYa1Jpf2k6+xqWcvbmGhWfhjRiCJGkzUHr2UqykYcXQp/pVQlJWmhP7qaABTO4fFht2tIZnDfq6IIr8/zD1InXZW3/eBulgzV0dYaGp7cMy2SYIXD6fFWcU8Oa05AUfAzTxA1TddAprdd8Lzlfh+c2N4nGIw==
+  template:
+    metadata:
+      name: logstash-auth
+      namespace: microserv-local
+    type: Opaque

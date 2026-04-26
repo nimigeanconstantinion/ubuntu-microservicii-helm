@@ -1,0 +1,260 @@
+global:
+  security:
+ 
+ 
+    allowInsecureImages: true
+
+hosts:
+  web: icode.mywire.org
+  api: icode.mywire.org/api
+  auth: icode.mywire.org/auth
+  monitoring: ""
+
+
+kong:
+  enabled: true
+
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/kong
+    tag: 3.9.1-debian-12-r10
+    digest: ""
+    pullPolicy: IfNotPresent
+
+  ingressController:
+    enabled: false
+
+  database: "off"
+
+  postgresql:
+    enabled: false
+
+  kong:
+    declarativeConfigCM: ""
+    containerPorts:
+      proxyHttp: 5000
+      adminHttp: 8001
+    customReadinessProbe:
+      tcpSocket:
+        port: http-proxy
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 6
+      successThreshold: 1
+    extraEnvVars:
+      - name: KONG_PROXY_LISTEN
+        value: "0.0.0.0:5000"
+      - name: KONG_ADMIN_LISTEN
+        value: "0.0.0.0:8001"
+      - name: KONG_PORT_MAPS
+        value: "80:5000,443:8443"
+
+  service:
+    type: ClusterIP
+    exposeAdmin: true
+
+  ingress:
+    enabled: false
+
+
+ingress:
+  className: nginx
+
+kongDeclarativeConfig:
+  enabled: false
+
+keycloak:
+  enabled: true
+  usePasswordFiles: false
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/keycloak
+    tag: 26.1.3-debian-12-r0
+    pullPolicy: IfNotPresent
+    debug: false
+
+  auth:
+    adminUser: "admin"
+    existingSecret: "keycloak-auth"
+    passwordSecretKey: "admin-password"
+
+  production: false
+  httpEnabled: true
+  httpRelativePath: "/"
+  proxyHeaders: ""
+  hostnameStrict: false
+  ingress:
+    enabled: true
+    ingressClassName: "nginx"
+    hostname: "icode.mywire.org"
+    path: /
+    
+  postgresql:
+    enabled: false
+
+  customReadinessProbe:
+    httpGet:
+      path: /realms/master
+      port: http
+      scheme: HTTP
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 1
+    failureThreshold: 3
+    successThreshold: 1
+
+  extraEnvVars:
+    - name: KEYCLOAK_EXTRA_ARGS
+      value: "--import-realm"
+    - name: KEYCLOAK_ADMIN_USER
+      value: "admin"
+    - name: KEYCLOAK_ADMIN_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: keycloak-auth
+          key: admin-password
+    - name: KEYCLOAK_DATABASE_HOST
+      value: "keycloak-postgresql"
+    - name: KEYCLOAK_DATABASE_PORT
+      value: "5432"
+    - name: KEYCLOAK_DATABASE_NAME
+      value: "bitnami_keycloak"
+    - name: KEYCLOAK_DATABASE_USER
+      value: "bn_keycloak"
+    - name: KEYCLOAK_DATABASE_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: keycloak-postgresql-auth
+          key: password
+
+  externalDatabase:
+    host: "keycloak-postgresql"
+    port: 5432
+    user: "bn_keycloak"
+    database: "bitnami_keycloak"
+    existingSecret: "keycloak-postgresql-auth"
+    existingSecretPasswordKey: "password"
+
+  realmImport:
+    enabled: true
+    configMapName: "keycloak-realm-config"
+    key: "realm-export.json"
+  extraVolumes:
+    - name: realm-data
+      configMap:
+        name: keycloak-realm-config
+        items:
+          - key: realm-export.json
+            path: realm-export.json
+
+  extraVolumeMounts:
+    - name: realm-data
+      mountPath: /opt/bitnami/keycloak/data/import
+      readOnly: true
+
+keycloakPostgresql:
+  enabled: true
+  fullnameOverride: "keycloak-postgresql"
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/postgresql
+    tag: 17.6.0-debian-12-r0
+  auth:
+    existingSecret: "keycloak-postgresql-auth"
+    username: "bn_keycloak"
+    database: "bitnami_keycloak"
+  primary:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+kafka:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/kafka
+    tag: 3.7.0-debian-12-r7
+  kraft:
+    enabled: true
+    existingClusterIdSecret: kafka-kraft-cluster-id
+  zookeeper:
+    enabled: false
+  listeners:
+    client:
+      protocol: PLAINTEXT
+    controller:
+      protocol: PLAINTEXT
+    interbroker:
+      protocol: PLAINTEXT
+  controller:
+    replicaCount: 1
+    controllerOnly: false
+    persistence:
+      enabled: true
+      size: 8Gi
+  broker:
+    replicaCount: 0
+  provisioning:
+    enabled: false
+  extraConfigYaml:
+    offsets.topic.replication.factor: 1
+    transaction.state.log.replication.factor: 1
+    transaction.state.log.min.isr: 1
+    default.replication.factor: 1
+    min.insync.replicas: 1
+
+"kafka-ui":
+  enabled: true
+  yamlApplicationConfig:
+    kafka:
+      clusters:
+        - name: primary
+          bootstrapServers: "{{ .Release.Name }}-kafka:9092"
+    auth:
+      type: disabled
+  envs:
+    config:
+      SERVER_SERVLET_CONTEXT_PATH: /kafka-ui
+  ingress:
+    enabled: false
+  service:
+    type: ClusterIP
+
+
+mysql:
+  enabled: true
+  fullnameOverride: "mysql"
+
+  service:
+    type: ClusterIP
+
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/mysql
+    tag: "8.0.37-debian-12-r2"
+
+  auth:
+    database: "test_database"
+    username: "test_user"
+    existingSecret: "mysql-auth"
+
+  persistence:
+    enabled: true
+    size: 8Gi
+
+
+elk:
+  enabled: false
+  version: "8.17.0"
+  elasticsearch:
+    persistence:
+      size: 10Gi
+    resources: {}
+  logstash:
+    resources: {}
+    nodePort: 30044
+    pipelineConfig: "local"
+  kibana:
+    resources: {}
+

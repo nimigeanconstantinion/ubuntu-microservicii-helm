@@ -1,0 +1,39 @@
+{{- if .Values.elk.enabled }}
+apiVersion: logstash.k8s.elastic.co/v1alpha1
+kind: Logstash
+metadata:
+  name: {{ .Release.Name }}-logstash
+  labels:
+    app.kubernetes.io/name: logstash
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  version: {{ .Values.elk.version }}
+  count: 1
+  elasticsearchRefs:
+    - name: {{ .Release.Name }}-elasticsearch
+      clusterName: es
+  pipelines:
+    - pipeline.id: main
+      config.string: |
+        {{- if eq .Values.elk.logstash.pipelineConfig "prod" }}
+        {{- .Files.Get "elk/logstash-prod.conf" | nindent 8 }}
+        {{- else }}
+        {{- .Files.Get "elk/logstash-local.conf" | nindent 8 }}
+        {{- end }}
+  podTemplate:
+    spec:
+      containers:
+        - name: logstash
+          resources:
+            {{- toYaml .Values.elk.logstash.resources | nindent 12 }}
+  services:
+    - name: tcp-input
+      service:
+        spec:
+          type: NodePort
+          ports:
+            - port: 5044
+              name: tcp-input
+              protocol: TCP
+              nodePort: {{ .Values.elk.logstash.nodePort }}
+{{- end }}

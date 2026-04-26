@@ -1,0 +1,238 @@
+{
+  "id": "car-auto-sync",
+  "realm": "car-auto-sync",
+  "displayName": "Car Auto Sync",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "pending-user",
+        "description": "User registered but awaiting approval",
+        "composite": false
+      }
+    ],
+    "client": {
+      "car-sync-api": [
+        {
+          "name": "cars:read",
+          "description": "Read cars",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "cars:create",
+          "description": "Create cars",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "cars:update",
+          "description": "Update cars",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "cars:delete",
+          "description": "Delete cars",
+          "composite": false,
+          "clientRole": true
+        }
+      ],
+      "car-import-api": [
+        {
+          "name": "import:trigger",
+          "description": "Trigger import manually",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "import:read",
+          "description": "Read import status",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "import:history:read",
+          "description": "Read import history",
+          "composite": false,
+          "clientRole": true
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "car-sync-api",
+      "name": "Car Sync API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false
+    },
+    {
+      "clientId": "car-import-api",
+      "name": "Car Import API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false
+    },
+    {
+      "clientId": "car-sync-swagger",
+      "name": "Car Sync Swagger",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://{{ .Values.hosts.api }}/car-sync/swagger-ui/oauth2-redirect.html",
+        "https://{{ .Values.hosts.api }}/car-sync/swagger-ui/*",
+        "https://{{ .Values.hosts.api }}/car-sync/swagger-ui.html",
+        "https://{{ .Values.hosts.api }}/car-sync/*"
+      ],
+      "webOrigins": [
+        "https://{{ .Values.hosts.api }}"
+      ]
+    },
+    {
+      "clientId": "car-import-swagger",
+      "name": "Car Import Swagger",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://{{ .Values.hosts.api }}/car-importer/swagger-ui/oauth2-redirect.html",
+        "https://{{ .Values.hosts.api }}/car-importer/swagger-ui/*",
+        "https://{{ .Values.hosts.api }}/car-importer/swagger-ui.html",
+        "https://{{ .Values.hosts.api }}/car-importer/*"
+      ],
+      "webOrigins": [
+        "https://{{ .Values.hosts.api }}"
+      ]
+    },
+    {
+      "clientId": "car-sync-ui",
+      "name": "Car Sync UI",
+      "description": "React frontend application for Car Auto Sync Platform",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "rootUrl": "https://{{ .Values.hosts.web }}/",
+      "baseUrl": "/",
+      "redirectUris": [
+        "https://{{ .Values.hosts.web }}/*"
+      ],
+      "webOrigins": [
+        "https://{{ .Values.hosts.web }}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://{{ .Values.hosts.web }}/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "roles",
+        "email",
+        "openid"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "admins",
+      "path": "/admins",
+      "clientRoles": {
+        "car-sync-api": [
+          "cars:read",
+          "cars:create",
+          "cars:update",
+          "cars:delete"
+        ],
+        "car-import-api": [
+          "import:trigger",
+          "import:read",
+          "import:history:read"
+        ]
+      }
+    },
+    {
+      "name": "operators",
+      "path": "/operators",
+      "clientRoles": {
+        "car-sync-api": [
+          "cars:read",
+          "cars:update"
+        ],
+        "car-import-api": [
+          "import:read",
+          "import:history:read"
+        ]
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "platform-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Platform",
+      "lastName": "Admin",
+      "email": "admin@car-auto-sync.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/admins"
+      ]
+    },
+    {
+      "username": "platform-operator",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Platform",
+      "lastName": "Operator",
+      "email": "operator@car-auto-sync.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "operator",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/operators"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-service
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-service
+  template:
+    metadata:
+      labels:
+        app: data-service
+    spec:
+ 
+      containers:
+        - name: data-service
+          image: {{ .Values.dataService.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "helm"
+            - name: APP_CORS_ALLOWED_ORIGINS
+              value: {{ .Values.dataService.cors.allowedOrigins | quote }}
+            - name: ADDITIONAL_CORS_ORIGIN
+              value: {{ .Values.dataService.cors.additionalOrigins | quote }}
+
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI
+              value: {{ .Values.global.keycloak.issuer | quote }}
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI
+              value: "http://{{ .Release.Name }}-{{ .Values.global.keycloak.serviceName }}.{{ .Release.Namespace }}.svc.cluster.local/realms/rsk/protocol/openid-connect/certs"
+              # value: {{ .Values.global.keycloak.jwkSetUri | quote }}              
+
+            - name: APP_SECURITY_EXPECTED_ISSUER
+              value: {{ .Values.global.keycloak.issuer | quote }}
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES_VALIDATOR
+              value: "false"
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.global.kafka.bootstrapServers | quote }}
+            - name: APP_ELK_LOGSTASH_HOST
+              value: {{ .Values.global.logstash.host | quote }}
+            - name: APP_ELK_LOGSTASH_PORT
+              value: {{ .Values.global.logstash.port | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-service
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8081
+      targetPort: 8081
+  selector:
+    app: data-service

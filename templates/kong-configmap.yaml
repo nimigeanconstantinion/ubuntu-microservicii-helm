@@ -1,0 +1,9 @@
+{{- if and .Values.kong.enabled .Values.kongDeclarativeConfig.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-dbless-config
+data:
+  kong.yml: |
+{{ tpl (.Files.Get (printf "kong/kong-%s.yaml" (required "Values.environment is required" .Values.environment))) . | indent 4 }}
+{{- end }}

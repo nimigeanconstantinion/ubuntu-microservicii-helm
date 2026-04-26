@@ -1,0 +1,61 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: kafka-ui-service
+    url: http://{{ .Release.Name }}-kafka-ui:80
+    routes:
+      - name: kafka-ui-route
+        preserve_host: true
+        paths:
+          - /kafka-ui
+        strip_path: false
+  - name: data-service
+    url: http://data-service:8081/api/v1
+    routes:
+      - name: data-service-route
+        service: data-service
+        protocols:
+          - http
+          - https
+        paths:
+          - /command
+        strip_path: false
+
+  - name: import-service
+    url: http://import-service:8082/api/v1
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - http://localhost:3000
+            - http://{{ .Values.hosts.web }}
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Accept-Version
+            - Authorization
+            - Content-Length
+            - Content-Type
+            - Origin
+            - X-Requested-With
+          exposed_headers:
+            - Authorization
+            - Content-Type
+          credentials: true
+          max_age: 3600
+    routes:
+      - name: import-service-route
+        service: import-service
+        protocols:
+          - http
+          - https
+        paths:
+          - /query
+        strip_path: false

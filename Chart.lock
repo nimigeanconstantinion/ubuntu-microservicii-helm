@@ -1,0 +1,21 @@
+dependencies:
+- name: mysql
+  repository: https://charts.bitnami.com/bitnami
+  version: 14.0.2
+- name: kong
+  repository: https://charts.bitnami.com/bitnami
+  version: 15.4.22
+- name: keycloak
+  repository: https://charts.bitnami.com/bitnami
+  version: 25.2.0
+- name: postgresql
+  repository: https://charts.bitnami.com/bitnami
+  version: 16.7.26
+- name: kafka-ui
+  repository: https://ui.charts.kafbat.io/
+  version: 1.6.0
+- name: kafka
+  repository: https://charts.bitnami.com/bitnami
+  version: 29.3.4
+digest: sha256:9b2ceca7421e6bb34de703affc3b1c8b0648156f286c506ac1d5d2c493b87d8f
+generated: "2026-04-22T20:31:20.8496485+03:00"

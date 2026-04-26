@@ -1,0 +1,30 @@
+{{- if .Values.elk.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-monitoring
+  annotations:
+    {{- if eq .Values.environment "prod" }}
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    {{- else }}
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if eq .Values.environment "prod" }}
+  tls:
+    - hosts:
+        - {{ .Values.hosts.monitoring }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.hosts.monitoring }}
+      http:
+        paths:
+          - path: /kibana
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-kibana-kb-http
+                port:
+                  number: 5601
+{{- end }}

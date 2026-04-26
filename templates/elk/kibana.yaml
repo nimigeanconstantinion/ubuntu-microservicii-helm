@@ -1,0 +1,30 @@
+{{- if .Values.elk.enabled }}
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: {{ .Release.Name }}-kibana
+  labels:
+    app.kubernetes.io/name: kibana
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  version: {{ .Values.elk.version }}
+  count: 1
+  elasticsearchRef:
+    name: {{ .Release.Name }}-elasticsearch
+  config:
+    server.basePath: /kibana
+    server.rewriteBasePath: true
+  podTemplate:
+    spec:
+      containers:
+        - name: kibana
+          resources:
+            {{- toYaml .Values.elk.kibana.resources | nindent 12 }}
+  http:
+    tls:
+      selfSignedCertificate:
+        disabled: true
+    service:
+      spec:
+        type: ClusterIP
+{{- end }}

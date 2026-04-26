@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: kafka-kraft-cluster-id
+  namespace: microserv-local
+spec:
+  encryptedData:
+    kraft-cluster-id: AgBmKB+RrWgOhQqAkoNIicBXhzgpgNSp7jSOWO7OlZiP+xYXyvyhEOaP+HxzcpHkTkxH94EFmQarsAQi0EO80fdttY87uczHze/WoxBveFXRdkNTgWhJ+Zz0UPOTZNSKkFmAkYXDNZS91t0W8n0k+lNUzxKOC3b2wlE8xS+D+grRI9p2zDLMztJN5oBAwfkrTHb3tZ2jANEJznPq8Bl7DMpIPKIdOcI7lyGI77G/zuFx3xi1x+ZMtKQYsoLs3uZTTkha3Doa/9A6mvHhnLGlXpZQQ2R1hco4aP8sx6AoxoYuPIGYAFDlIZFbq1YurRY7Gk1l5YbkOjgAj1at99Fg74OpY5Fm4cWfsOz83dkfWF3fAg/e827Zg2Mn1twq+z7LrAl6aNw32HGBX310mI1ne2TaU2XEh/qRZewsNhtFTcJoARL7u8OTRRAoZeb3wQCOjHU9lmuxOF3D6j++amb3FKF2dceAV536MklWRc1lrEQ1w225vn8EvSCnGYQqVEMi2cT/difaHFdZockvozNmgAawrQ1/MAA2N5OiCGDc3rcLitL/bl5sCht2TVV4b6nf3m1N8FbIV9lSmzgBGARUjiDoP+r42di5Omhig5OWVva3w79vJxqRYfVe6b90vR5JflQY8XndTODNsbb/DY6rnmJglvYTqgfblcTkrXlyy504FukdZAHsVIyeDJw3zbWCKy/6Hpo83xoP4H0xo8iEpfCw/3D+neyT
+  template:
+    metadata:
+      name: kafka-kraft-cluster-id
+      namespace: microserv-local

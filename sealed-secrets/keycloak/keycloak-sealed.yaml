@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: keycloak-auth
+  namespace: microserv-local
+spec:
+  encryptedData:
+    admin-password: AgAWbT6zNjd4EflB4hV6hbHpt1GxFZgw5LwJniT9lFTP+YUt2gZTmOsP/35cT2IaWeAn1bA9FHkJ88G6SV4CnC3J6gVOhNcLroanAWLilPgIJBscCWOC51QztAYJMm9qimoRga8UnDhfa51t1atlC8jD+Y+Ze48nvKtB7pVUB12nEga7nD8vr/2QAh2p0ldMWgrwlexvyB0GCjwkNnq2T9MInFAkVbQTnkiuov8hrS6Q+roMnOKTxq8GgBxWepk82+K82ykyApLEMteK54OG+T+eels8YFoTrkkGros/M5oIK+0hQFXDcHVyYBDziHMx/LnptKgi82l9m0pSaIAHSjeq7U3tztbqcqt/+Ptb8zCTEILure3CP4xtBDNLYjgaPiegdycDS5EmgqvkhpzemSS5bEZynZO2H64bNAKtgsENbuH1Hb7gHBmdJEU2F6C1cjEE7Ax3Pr3LJbf0+jZ9lt6wflgf6U2NKMQ78Z65L8JJDOyhIfmhCTEr0CzThAz1LdBccwZ5lwFuMEIoO6HkzDO8Z5GhkLWWV1zi07KcTqOy8VUS93C3XhtvCbi4E3cDUVOqtmHq9HUS5FfVyW2+5+DVdZZgwKKoDx8CwGRAK3N6C8v+Vn86fgvOYupCQRcTvYtB0JJXSrdebOMdd9jQnV918o6zw8dAsf6ngUMQLMzoosOWXzv+9SoKGXctfTwAFoMmPr37Y81GLHLiE/FLFWsm1w==
+  template:
+    metadata:
+      name: keycloak-auth
+      namespace: microserv-local
+    type: Opaque

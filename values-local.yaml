@@ -1,0 +1,198 @@
+environment: local
+
+global:
+  keycloak:
+    issuer: "http://icode.mywire.org/auth/realms/rsk"
+    serviceName: "keycloak" # Numele serviciului din K8s
+  kafka:
+    bootstrapServers: "app-ms-kafka:9092"
+  logstash:
+    host: "app-ms-logstash"
+    port: "5044"
+
+
+hosts:
+  web: icode.,ywire.org
+  api: icode.mywire.org
+  auth: icode.mywire.org
+  monitoring: icode.mywire.org
+
+kong:
+  replicaCount: 1
+  kong:
+    declarativeConfigCM: kong-dbless-config
+    extraEnvVars:
+      - name: KONG_PROXY_LISTEN
+        value: "0.0.0.0:5000"
+      - name: KONG_ADMIN_LISTEN
+        value: "0.0.0.0:8001"
+      - name: KONG_PORT_MAPS
+        value: "80:5000,443:8443"
+      - name: KONG_NGINX_MAIN_WORKER_PROCESSES
+        value: "1"
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 1024Mi
+    livenessProbe:
+      enabled: false
+    readinessProbe:
+      enabled: false
+    customStartupProbe:
+      tcpSocket:
+        port: http-proxy
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 30
+kongDeclarativeConfig:
+  enabled: true
+
+
+keycloak:
+  proxyHeaders: ""
+  ingress:
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-hide-headers: Strict-Transport-Security
+    ingressClassName: nginx
+    hostname: icode.mywire.org
+    path: "/auth"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      cpu: 750m
+      memory: 1536Mi
+
+keycloakPostgresql:
+  primary:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 250m
+        memory: 512Mi
+
+kafka:
+  controller:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1024Mi
+    persistence:
+      size: 8Gi
+
+kafka-ui:
+  probes:
+    liveness:
+      initialDelaySeconds: 150 # Mai mult decât cele 128s necesare
+      periodSeconds: 30
+      timeoutSeconds: 10
+
+    readiness:
+      initialDelaySeconds: 150
+      periodSeconds: 30  
+      timeoutSeconds: 10
+    resources:
+      requests:
+        cpu: 500m      # Crește de la 100m
+        memory: 512Mi
+      limits:
+        cpu: 1000m     # Permite-i să tragă mai mult la pornire
+        memory: 512Mi
+  ingress:
+    enabled: true
+    ingressClassName: "nginx"
+    annotations:
+      kubernetes.io/ingress.class: nginx
+      nginx.ingress.kubernetes.io/rewrite-target: /
+    # ATENȚIE: Verifică dacă structura de mai jos se aplică
+    hosts:
+      - host: icode.mywire.org
+        paths:
+          - path: /kafka-ui
+            pathType: Prefix
+
+
+mysql:
+  primary:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1024Mi
+
+elk:
+  enabled: true
+  logstash:
+    pipelineConfig: "local"
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        cpu: 500m
+        memory: 2Gi
+  elasticsearch:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+      limits:
+        cpu: 500m
+        memory: 2Gi
+  kibana:
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        cpu: 500m
+        memory: 2Gi
+
+
+client:
+  image: ion21/client-microserv-vite:15.04.2026.17.02.15
+  config:
+    apiBaseUrl: "http://icode.mywire.org/api"
+    keycloakUrl: "http://icode.mywire.org/auth"
+    keycloakRealm: "rsk"
+    keycloakClientId: "react-client"
+    appBasePath: "/"
+  configJsonContent: |
+    {
+      "VITE_API_URL": "http://icode.mywire.org/api",
+      "VITE_KEYCLOAK_URL": "http://icode.mywire.org/auth",
+      "VITE_KEYCLOAK_SECRET": "rGAOJMONZw1cr0waxUsKzVEUruUdXZOp"
+    }
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+    
+dataService:
+  image: ion21/data-service:02.04.2026.05.22.30
+  cors:
+    allowedOrigins: "http://react-app.local,http://localhost/konga,http://localhost:3000,http://icode.mywire.org"
+    additionalOrigins: "http://localhost/kong,http://react-app.local,http://localhost/keycloak"
+
+importService:
+  image: ion21/import-service:05.04.2026.05.01.54
+  cors:
+    allowedOrigins: "http://localhost:3000,http://localhost:3000/ui,http://react-app.local/ui,http://react-app.local,http://icode.mywire.org,http://icode.mywire.org/api/query,http://icode.mywire.org/auth"
+    additionalOrigins: "http://icode.mywire.org/kong,http://react-app.local,http://localhost,http://auth.react-app.local,http://icode.mywire.org/api"

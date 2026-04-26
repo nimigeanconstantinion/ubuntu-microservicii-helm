@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: elastic-auth
+  namespace: microserv-local
+spec:
+  encryptedData:
+    elasticPassword: AgBRxmIB3IEQbew6l2rgaDacxPjiOLcG2BhqJSyVNVwjpU2Vb/y2w6bmELlyiH6V5/Ucw2CB7J+6YTAIF9VGZvPJY2pdTFMSwy448OkCrUnMnacfoAmHSOiZQ3ulOXbZZDgYjtK7vtnC/pq7KM5TkXYVu9mn3BHCw1nsQqvoZPYrDJiSdM4ZJbBUE11sxKuKHkuM3AVOtDeQygYk4vyhFaLUhCjOkADQ7gY6wdK+4Hu9nX49hfzyGLKkLitaLb2emMPErzmz2SKgVvPfkKVw/wqp1B5fZCJEf8vz1GcCxo8aelCC7BEi4nDRZ84+qbzoBbzYmTgwVDZFQLZPYTarMFUA9nUCRCwMZd5IhsRdnftXKALxUMN7HlLJPAECvclKoeQeL+nlNCk9SOP3V1VQmRwdLNQJReKdMNgRQGO6zc6WvkVHFHPULsyYyug1AaCQlnFEiX9kB8kzLu8A+srFBOgJ69FzXmAASSaFvlm/xkSJ3t7iVJKEpHlVlRdQFDQyjArlJ5isP9FRtHP7Ii4KuRbZJL67RhyMdXAZk2Jeo8yrtG22+7LOWxvQLNdzKiu88hNyz5aN8PBImbN007izSF8wSTIYywm+/6OJT3j5cL4JUyEnyrtieJFLIm9ETFd/CqQFPNqZ+UyaYTcuz8nrxlXXQHkzpiYGYrza3VlfhoiipmHyzrjhMLLGydHWcfJedjNSMlbMmWzLYg==
+  template:
+    metadata:
+      name: elastic-auth
+      namespace: microserv-local
+    type: Opaque
