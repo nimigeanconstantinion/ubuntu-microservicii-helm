@@ -13,7 +13,10 @@
       "redirectUris": [
         "http://localhost:5174/*",
         "http://localhost:5000/*",
-        "http://react-app.local/*"
+        "http://react-app.local/*",
+        "http://icode.mywire.org/*",
+        "http://icode.mywire.org/",
+        "http://localhost:3000/*"
       ],
       "webOrigins": [
         "+"

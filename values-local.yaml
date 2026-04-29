@@ -3,7 +3,7 @@ environment: local
 global:
   keycloak:
     issuer: "http://icode.mywire.org/auth/realms/rsk"
-    serviceName: "keycloak" # Numele serviciului din K8s
+    serviceName: "app-ms-keycloak" # Numele serviciului din K8s
   kafka:
     bootstrapServers: "app-ms-kafka:9092"
   logstash:
@@ -12,7 +12,7 @@ global:
 
 
 hosts:
-  web: icode.,ywire.org
+  web: icode.mywire.org
   api: icode.mywire.org
   auth: icode.mywire.org
   monitoring: icode.mywire.org
@@ -51,15 +51,17 @@ kong:
 kongDeclarativeConfig:
   enabled: true
 
-
 keycloak:
-  proxyHeaders: ""
+  proxyHeaders: "xforwarded"  # ✓ Confirmă override-ul
+  httpRelativePath: "/auth/"  # ✓ Confirmă override-ul
   ingress:
     annotations:
       nginx.ingress.kubernetes.io/proxy-hide-headers: Strict-Transport-Security
+      nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"  # ✓ Adaugă
     ingressClassName: nginx
     hostname: icode.mywire.org
-    path: "/auth"
+    path: /auth
+    pathType: Prefix  # ✓ Adaugă
   resources:
     requests:
       cpu: 250m
@@ -67,7 +69,7 @@ keycloak:
     limits:
       cpu: 750m
       memory: 1536Mi
-
+      
 keycloakPostgresql:
   primary:
     resources:
